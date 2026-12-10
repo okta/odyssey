@@ -10,10 +10,7 @@
  * See the License for the specific language governing permissions and limitations under the License.
  */
 
-import {
-  createCoverage,
-  createVitestProject,
-} from "@okta/odyssey-test-tooling";
+import { createTestConfig } from "@okta/odyssey-test-tooling";
 import { defineConfig } from "vitest/config";
 
 import { emulateColorScheme } from "./emulateColorScheme.js";
@@ -22,8 +19,8 @@ import { emulateColorScheme } from "./emulateColorScheme.js";
 const ODYSSEY_REACT_MUI_ROOT_SPECIFIER = /^@okta\/odyssey-react-mui$/;
 
 export default defineConfig({
-  test: {
-    coverage: createCoverage({
+  test: createTestConfig({
+    coverage: {
       // `test-utils/` and `testSupport*` files are fixtures the tests import, not shipped code. The theme files below only map tokens to MUI style overrides, so VRT is what catches a change in them; a unit test could only restate the values.
       exclude: [
         "**/test-utils/**",
@@ -36,10 +33,10 @@ export default defineConfig({
         "src/theme/spacing.ts",
         "src/theme/typography.ts",
       ],
-    }),
+    },
     projects: [
-      createVitestProject({ type: "node" }),
-      createVitestProject({
+      { type: "node" },
+      {
         type: "browser",
         commands: { emulateColorScheme },
         // `@okta/odyssey-test-tooling`'s render helpers import `@okta/odyssey-react-mui`. Pointing that at this package's source, not its `dist`, gives the helper the same OdysseyProvider and theme context the components under test read, and keeps the tests off a stale build.
@@ -52,7 +49,7 @@ export default defineConfig({
           ],
         },
         setupFiles: ["./vitest-browser-setup.ts"],
-      }),
+      },
     ],
-  },
+  }),
 });

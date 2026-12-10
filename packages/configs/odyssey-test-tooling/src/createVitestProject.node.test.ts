@@ -38,13 +38,14 @@ describe(createVitestProject.name, () => {
 
     expect(project.optimizeDeps?.include).toStrictEqual([
       "@emotion/react/jsx-dev-runtime",
+      "axe-core",
       "react/jsx-runtime",
       "react-dom/client",
       "vitest-browser-react",
       "extra-dependency",
     ]);
     expect(project.test?.setupFiles).toStrictEqual([
-      "@okta/odyssey-test-tooling/browser",
+      "@okta/odyssey-test-tooling/browser-setup",
       "./package-setup.ts",
     ]);
   });
@@ -57,13 +58,17 @@ describe(createVitestProject.name, () => {
     });
 
     expect(project.test?.name).toBe("custom");
+    expect(project.test?.isolate).toBe(false);
+    expect(project.test?.restoreMocks).toBe(true);
+    expect(project.test?.unstubGlobals).toBe(true);
     expect(project.test?.include).toStrictEqual(["**/*.browser.test.{ts,tsx}"]);
     expect(project.test?.setupFiles).toStrictEqual([
-      "@okta/odyssey-test-tooling/browser",
+      "@okta/odyssey-test-tooling/browser-setup",
     ]);
     expect(Object.keys(project.test?.browser?.commands ?? {})).toStrictEqual([
       "custom",
       "parkPointer",
+      "setReducedMotion",
     ]);
     expect(Object.keys(project.test ?? {}).toSorted()).toStrictEqual([
       "attachmentsDir",
@@ -71,8 +76,11 @@ describe(createVitestProject.name, () => {
       "clearMocks",
       "globals",
       "include",
+      "isolate",
       "name",
+      "restoreMocks",
       "setupFiles",
+      "unstubGlobals",
     ]);
   });
 });

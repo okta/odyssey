@@ -65,7 +65,33 @@ export {
   getIsInFullscreenStack,
 } from "./fullscreen/fullscreenState.js";
 export {
+  createUiShellBannerHost,
+  type CreateUiShellBannerHostArgs,
+  type UiShellBannerHost,
+} from "./ui-shell-banners/createUiShellBannerHost.js";
+export {
+  createUiShellBannerMessageBus,
+  type CreateUiShellBannerMessageBusArgs,
+  getUiShellBannerLink,
+  type ShowUiShellBannerArgs,
+  type UiShellBannerContent,
+  type UiShellBannerLink,
+  type UiShellBannerMessageBus,
+} from "./ui-shell-banners/createUiShellBannerMessageBus.js";
+export {
+  createUiShellBannerId,
+  type UiShellBannerDetails,
+  type UiShellBannerMessage,
+  uiShellBannerMessageChannel,
+  uiShellBannerRoleValues,
+  uiShellBannerSeverityValues,
+} from "./ui-shell-banners/uiShellBannerMessageChannel.js";
+export {
   type StopWatchingElementDisconnection,
   watchElementDisconnection,
   type WatchElementDisconnectionArgs,
-} from "./fullscreen/watchElementDisconnection.js";
+} from "./watchElementDisconnection.js";
+export {
+  watchPageUnload,
+  type WatchPageUnloadArgs,
+} from "./watchPageUnload.js";

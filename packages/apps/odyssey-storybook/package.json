@@ -1,6 +1,6 @@
 {
   "name": "@okta/odyssey-storybook",
-  "version": "1.74.0",
+  "version": "1.75.0",
   "description": "Documentation for Odyssey, Okta's design system",
   "nx": {
     "tags": [
@@ -17,7 +17,13 @@
         ],
         "inputs": [
           "full-source",
-          "^production",
+          "^build-dependency",
+          {
+            "input": "production",
+            "projects": [
+              "@okta/odyssey-storybook-preset"
+            ]
+          },
           {
             "dependentTasksOutputFiles": "**/storybook-static/**/*"
           }

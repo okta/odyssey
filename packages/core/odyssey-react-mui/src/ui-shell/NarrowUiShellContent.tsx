@@ -39,6 +39,7 @@ import { InnerAppContainer } from "./InnerAppContainer.js";
 import { SideNav } from "./SideNav/SideNav.js";
 import { SkipToContent } from "./SkipToContent.js";
 import { HamburgerMenuIcon } from "./TopNav/HamburgerMenuIcon.js";
+import { UiShellAppBanners } from "./UiShellAppBanners.js";
 import {
   UiShellContentProps,
   UiShellNavComponentProps,
@@ -385,6 +386,7 @@ const NarrowUiShellContent = ({
           hidden={isBannersHidden}
           ref={bannersContainerRef}
         >
+          <UiShellAppBanners />
           {optionalComponents?.banners}
         </StyledBannersContainer>
 

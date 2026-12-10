@@ -25,6 +25,7 @@ import { InnerAppContainer } from "./InnerAppContainer.js";
 import { SideNav } from "./SideNav/SideNav.js";
 import { SkipToContent } from "./SkipToContent.js";
 import { TopNav } from "./TopNav/TopNav.js";
+import { UiShellAppBanners } from "./UiShellAppBanners.js";
 import {
   TURN_OFF_APP_SWITCHER,
   UiShellContentProps,
@@ -165,6 +166,7 @@ const WideUiShellContent = ({
         hidden={isBannersHidden}
         ref={bannersContainerRef}
       >
+        <UiShellAppBanners />
         {optionalComponents?.banners}
       </StyledBannersContainer>
 

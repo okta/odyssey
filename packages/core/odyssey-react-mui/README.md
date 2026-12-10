@@ -153,6 +153,78 @@ Components are published in an ESM format transpiled for the modern browsers wit
 
 [1]: https://help.okta.com/en/prod/Content/Topics/Miscellaneous/Platforms_Browser_OS_Support.htm
 
+## App banners
+
+`Banner` is deprecated. Use `UiShellBanner` from `@okta/odyssey-react-mui` for banners in apps hosted by Unified UI Shell. It puts the banner in the shell's top banner area, above the host's `banners` slot, so app banners appear in the correct location instead of inside page content. Both app and host banners hide in fullscreen and return on exit.
+
+Render the component inside your app:
+
+```tsx
+import { UiShellBanner } from "@okta/odyssey-react-mui";
+
+<UiShellBanner
+  severity="warning"
+  text="Scheduled maintenance starts at 5pm."
+  linkText="Status page"
+  linkUrl="https://status.okta.com"
+/>
+```
+
+`UiShellBanner` uses `useUiShellBanner` and the bundle's shared message bus automatically. You do not need to create or destroy a message bus. Changing its props updates the same banner.
+
+| Close button | App unmount, DOM removal, or window unload |
+| --- | --- |
+| `onClose` is supplied | The banner stays until dismissed. Unmounting releases app callbacks. UI Shell can still close it after the app leaves. |
+| `onClose` is omitted | The banner disappears with the app. If the same DOM returns without a React remount, the banner returns with its latest props and the same ID. |
+
+Adding or removing `onClose` changes the banner's lifetime to match its current close-button presence. No separate lifetime option is needed.
+
+`UiShellBanner` requires a UI Shell host with banner support. The app and the shell can bundle different Odyssey versions, but both must support banner messages. Without that host, the banner does not appear. The deprecated `Banner` export remains available while existing consumers migrate.
+
+### Migrating from Banner
+
+Use UI Shell to place banners at the top of the app. `Banner` is deprecated for all consumers, including hosts and apps that have not adopted UI Shell yet.
+
+| Current usage | Migration |
+| --- | --- |
+| An app renders `Banner` in page content | Render `UiShellBanner` in the app after upgrading both the app and host to support banner messages. |
+| A host renders an app's `Banner` in `optionalComponents.banners` | Move that banner to `UiShellBanner` in the owning app and remove the corresponding slot entry in the same migration. Keeping both shows the same message twice. |
+| A page uses `Banner` without UI Shell | Adopt a UI Shell host with banner support before replacing `Banner`. `UiShellBanner` needs that host to render the message. |
+
+`UiShellBanner`, `useUiShellBanner`, and `showBanner` retain the optional `testId` and `translate` props for migration compatibility. `testId` sets `data-se` on the banner rendered by the shell, preserving existing selectors. Prefer semantic selectors for new tests. `translate` accepts `"yes"` or `"no"` and applies to the message text, severity label, and action link as it does on `Banner`.
+
+```tsx
+<UiShellBanner
+  severity="warning"
+  testId="maintenance-banner"
+  text="Scheduled maintenance starts at 5pm."
+  translate="no"
+/>
+```
+
+These props travel with the banner message. The host must support them before relying on the selector or translation setting after migration.
+
+Use `useUiShellBanner` for the same behavior as a hook. It returns `bannerId` and `bannerOwnerRef`, and handles unmount cleanup automatically. Attach `bannerOwnerRef` to an app element to detect removal by a host that does not unmount React. `UiShellBanner` attaches its own invisible marker automatically.
+
+```tsx
+import { useUiShellBanner } from "@okta/odyssey-react-mui";
+
+const App = () => {
+  const { bannerOwnerRef } = useUiShellBanner({
+    severity: "info",
+    text: "This banner leaves with the app.",
+  });
+
+  return <main ref={bannerOwnerRef}>App content</main>;
+};
+```
+
+Apps outside React can use `createUiShellBannerMessageBus` from `@okta/odyssey-react-mui/message-bus`. Call `destroy()` on teardown to permanently disconnect and release callbacks. It removes banners without a close button and leaves banners with one in UI Shell. Create a new bus for a new app lifetime. Call `removeBanner({ bannerId })` for explicit programmatic removal before destroying the bus.
+
+When `onClose` is supplied, UI Shell shows a close button. Clicking it removes the banner in UI Shell, even after the app has gone away. While the app is mounted, `onClose` runs as an additional callback for app state or dismissal tracking. Dismissed banners are forgotten so a later shell replay cannot restore them. A link either navigates to `linkUrl` or calls `onLinkClick`. To run code and then navigate, navigate from `onLinkClick`.
+
+See the [UI Shell `WithAppBanners` story](../../apps/odyssey-storybook/src/Unified%20UI%20Shell/UiShell/UiShell.stories.tsx) for two closeable app banners, one without a close button, and a host-slot banner.
+
 ## Unique IDs
 
 `createUniqueId()` creates a short ID using `Math.random()` by default. Use `createUniqueId({ isUuid: true })` for a UUID v4 when an identifier is shared between independently bundled apps. Existing `useUniqueId()` calls keep their short-ID behavior. `createFullscreenId()` and `useFullscreenId()` use UUID mode automatically and preserve the `odyssey-fullscreen-` prefix.
@@ -170,7 +242,7 @@ UUID mode uses the browser's [`crypto.randomUUID()`](https://developer.mozilla.o
 
 `@okta/odyssey-react-mui/message-bus` sends typed, versioned messages between Odyssey apps and Unified UI Shell when each one bundles its own copy of Odyssey. The apps on a page share only `window`, so messages travel over `window.postMessage` and every received message is checked. Nothing on this subpath imports React or MUI, so an app not built with React can use it.
 
-Odyssey's fullscreen components and Unified UI Shell use it under the hood. Import it directly only to define a channel of your own, or to run the fullscreen host in an app without UI Shell.
+Odyssey's fullscreen components, `UiShellBanner`, and Unified UI Shell use it under the hood. React consumers use those components and their hooks. Import the subpath directly to define a channel of your own, show banners outside React, or run the fullscreen host in an app without UI Shell.
 
 ### Messages
 

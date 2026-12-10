@@ -1,3 +1,7 @@
+## 1.75.0 (2026-12-10)
+
+This was a version bump only for @okta/odyssey-test-tooling to align it with other projects, there were no code changes.
+
 # Change Log
 
 All notable changes to this project will be documented in this file.

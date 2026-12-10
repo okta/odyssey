@@ -1,6 +1,6 @@
 {
   "name": "@okta/odyssey-eslint-config",
-  "version": "1.74.0",
+  "version": "1.75.0",
   "nx": {
     "tags": [
       "scope:tools"
@@ -17,8 +17,8 @@
     "build:source": "tsc",
     "build": "yarn build:clean && yarn build:source",
     "typecheck": "tsc --noEmit",
-    "test": "NODE_ENV=test vitest run --reporter=default",
-    "coverage": "NODE_ENV=test vitest run --coverage --reporter=default"
+    "test": "NODE_ENV=test vitest run",
+    "coverage": "NODE_ENV=test vitest run --coverage"
   },
   "dependencies": {
     "@eslint/js": "^9.31.0",

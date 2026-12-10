@@ -39,7 +39,15 @@ export type CreateCoverageArgs = {
 };
 
 /**
- * Returns the coverage options every package uses, with the 80% floor. A package's own includes and excludes are added to the shared ones, never swapped in for them.
+ * Returns Odyssey's default Vitest coverage options. Set the result as the root `test.coverage`.
+ *
+ * The result has four keys:
+ * - `include`: every `.ts` and `.tsx` file under `src`, then the given `include`.
+ * - `exclude`: declaration files, generated files, stories, `@types`, `properties` (the translation bundles), `index.ts`, and `types.ts`. The given `exclude` follows them.
+ * - `reporter`: `["text", "json-summary"]`. `text` prints a table to the console. `json-summary` writes `coverage/coverage-summary.json`, which `code-coverage.ts` in `@okta/odyssey-build-tooling` reads.
+ * - `thresholds`: 80 for `branches`, `functions`, `lines`, and `statements`. A run below any of them fails.
+ *
+ * The given `include` and `exclude` only add entries. They cannot remove a shared one. To change a shared list or the floor, spread the result and replace that key: `{ ...createCoverage(), exclude: ["src/generated/**"] }`. The replaced key then holds only what you pass.
  */
 export const createCoverage = ({
   exclude = [],

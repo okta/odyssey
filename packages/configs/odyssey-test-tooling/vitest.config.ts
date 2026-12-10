@@ -12,26 +12,14 @@
 
 import { defineConfig } from "vitest/config";
 
-import { createCoverage } from "./src/createCoverage.js";
-import { createVitestProject } from "./src/createVitestProject.js";
+import { createTestConfig } from "./src/createTestConfig.js";
 
 export default defineConfig({
-  test: {
-    coverage: createCoverage({
+  test: createTestConfig({
+    coverage: {
       // Runs in the Node host beside Playwright, where coverage is not collected; `parkPointer.browser.test.ts` drives it.
       exclude: ["src/browserCommands.ts"],
-    }),
-    projects: [
-      createVitestProject({ type: "node" }),
-      createVitestProject({
-        type: "browser",
-        // The shared setup file is this package's own `/browser` entry. Pointing it at the setup source tests the source, not a stale `dist`, and leaves out the render helpers, which import react-mui.
-        resolve: {
-          alias: {
-            "@okta/odyssey-test-tooling/browser": `${import.meta.dirname}/src/browserSetup.ts`,
-          },
-        },
-      }),
-    ],
-  },
+    },
+    projects: [{ type: "node" }, { type: "browser" }],
+  }),
 });

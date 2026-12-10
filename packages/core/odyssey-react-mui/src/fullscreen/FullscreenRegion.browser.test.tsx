@@ -12,6 +12,7 @@
 
 import * as Tokens from "@okta/odyssey-design-tokens";
 import {
+  enableMotion,
   noTransitionsTheme,
   renderWithOdysseyProvider,
 } from "@okta/odyssey-test-tooling/browser";
@@ -163,6 +164,9 @@ beforeEach(() => {
 afterEach(() => {
   hostState.host?.destroy();
 });
+
+// The region's open and close animation is under test.
+enableMotion();
 
 describe(FullscreenRegion.displayName!, () => {
   test("region toggled by its button", async () => {

@@ -1,3 +1,22 @@
+## 1.75.0 (2026-12-10)
+
+### 🚀 Features
+
+- Translations for odyssey-design-system:enduser ([#1184](https://github.com/atko-eng/odyssey-design-system/pull/1184))
+- add ariaLabel to SelectOption ([#1290](https://github.com/atko-eng/odyssey-design-system/pull/1290))
+- let apps show banners in UI Shell ([#932](https://github.com/atko-eng/odyssey-design-system/pull/932))
+
+### 🩹 Fixes
+
+- **odyssey-react-mui:** drop slotProps off docked Drawer ([#1261](https://github.com/atko-eng/odyssey-design-system/pull/1261))
+- clear config-level warnings from the CI logs ([#1244](https://github.com/atko-eng/odyssey-design-system/pull/1244))
+
+### ❤️ Thank You
+
+- Kevin Ghadyani
+- Matthew Shortt
+- Ricardo Joenck
+
 # Change Log
 
 All notable changes to this project will be documented in this file.

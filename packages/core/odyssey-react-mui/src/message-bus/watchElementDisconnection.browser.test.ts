@@ -148,4 +148,71 @@ describe(watchElementDisconnection.name, () => {
 
     expect(onDisconnected).toHaveBeenCalledTimes(0);
   });
+
+  test("an element rendered detached, then attached and removed", async () => {
+    const watchedElement = document.createElement("section");
+    const onDisconnected = vi.fn();
+
+    const stopWatching = watchElementDisconnection({
+      element: watchedElement,
+      isInitiallyConnected: false,
+      onDisconnected,
+    });
+
+    await waitForMutationReports();
+
+    expect(onDisconnected).toHaveBeenCalledTimes(0);
+
+    document.body.append(watchedElement);
+    await waitForMutationReports();
+    watchedElement.remove();
+
+    await expect.poll(() => onDisconnected.mock.calls).toStrictEqual([[]]);
+
+    stopWatching();
+  });
+
+  test("an element rendered detached, then attached and removed in one task", async () => {
+    const watchedElement = document.createElement("section");
+    const onDisconnected = vi.fn();
+
+    const stopWatching = watchElementDisconnection({
+      element: watchedElement,
+      isInitiallyConnected: false,
+      onDisconnected,
+    });
+
+    document.body.append(watchedElement);
+    watchedElement.remove();
+
+    await expect.poll(() => onDisconnected.mock.calls).toStrictEqual([[]]);
+
+    stopWatching();
+  });
+
+  test("an element that leaves and comes back", async () => {
+    const watchedElement = document.createElement("section");
+
+    document.body.append(watchedElement);
+
+    const onDisconnected = vi.fn();
+    const onReconnected = vi.fn();
+
+    const stopWatching = watchElementDisconnection({
+      element: watchedElement,
+      onDisconnected,
+      onReconnected,
+    });
+
+    watchedElement.remove();
+    await expect.poll(() => onDisconnected.mock.calls).toStrictEqual([[]]);
+
+    document.body.append(watchedElement);
+    await expect.poll(() => onReconnected.mock.calls).toStrictEqual([[]]);
+
+    watchedElement.remove();
+    await expect.poll(() => onDisconnected.mock.calls).toStrictEqual([[], []]);
+
+    stopWatching();
+  });
 });

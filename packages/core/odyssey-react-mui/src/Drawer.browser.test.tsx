@@ -144,6 +144,42 @@ describe(Drawer.displayName!, () => {
     await expect(paper).toBeAccessible();
   });
 
+  test("persistent drawer opened", async () => {
+    const consoleErrorSpy = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+
+    try {
+      const { container } = await renderWithOdysseyProvider(
+        <Drawer
+          hasDividers={false}
+          isOpen
+          onClose={vi.fn()}
+          title="Drawer title"
+          variant="persistent"
+        >
+          Drawer content.
+        </Drawer>,
+      );
+
+      await expect
+        .element(page.getByRole("heading", { name: "Drawer title" }))
+        .toBeVisible();
+      await expect(container).toBeAccessible();
+
+      // React passes the prop name as a format argument, so check every argument and not only the message.
+      expect(
+        consoleErrorSpy.mock.calls.filter((consoleErrorArguments) =>
+          consoleErrorArguments.some((consoleErrorArgument) =>
+            String(consoleErrorArgument).includes("slotProps"),
+          ),
+        ),
+      ).toStrictEqual([]);
+    } finally {
+      consoleErrorSpy.mockRestore();
+    }
+  });
+
   test("content taller than the drawer becomes keyboard focusable", async () => {
     await page.viewport(ROOMY_WIDTH, 300);
 

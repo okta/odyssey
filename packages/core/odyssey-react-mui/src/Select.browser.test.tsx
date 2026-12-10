@@ -133,6 +133,27 @@ describe(Select.displayName!, () => {
     await expect.element(frenchOption).toHaveAttribute("lang", "fr");
   });
 
+  test("comparison options with an ariaLabel in the open menu", async () => {
+    const comparisonOptions = [
+      { ariaLabel: "is at least", text: "≥", value: "greaterThanOrEqual" },
+      { text: "<", value: "lessThan" },
+    ] satisfies NonNullable<SelectProps["options"]>;
+
+    await renderWithOdysseyProvider(<Template options={comparisonOptions} />);
+
+    await userEvent.click(page.getByRole("combobox"));
+    const listbox = page.getByRole("listbox");
+    const labelledOption = listbox.getByRole("option", {
+      name: "is at least",
+    });
+
+    await expect.element(labelledOption).toHaveTextContent("≥");
+    await expect
+      .element(listbox.getByRole("option", { name: "<" }))
+      .toBeVisible();
+    await expect.element(listbox).toBeAccessible();
+  });
+
   test("disabled multi-select mode with pre-selected values", async () => {
     await renderWithOdysseyProvider(
       <Template hasMultipleChoices isDisabled value={["Option A"]} />,

@@ -14,15 +14,15 @@ import {
   createMessageChannel,
   type MessageOf,
 } from "../createMessageChannel.js";
-import { isRecord } from "../messageGuards.js";
+import {
+  createHasStringField,
+  isEmptyPayload,
+  isRecord,
+} from "../messageGuards.js";
 
-const isFullscreenIdPayload = (
-  payload: unknown,
-): payload is { fullscreenId: string } =>
-  isRecord(payload) && typeof payload.fullscreenId === "string";
-
-const isEmptyPayload = (payload: unknown): payload is Record<string, never> =>
-  isRecord(payload);
+const isFullscreenIdPayload = createHasStringField({
+  fieldName: "fullscreenId",
+});
 
 /**
  * The messages every Odyssey app on the page and the fullscreen mode host send each other.

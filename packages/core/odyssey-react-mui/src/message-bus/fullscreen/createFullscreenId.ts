@@ -10,13 +10,15 @@
  * See the License for the specific language governing permissions and limitations under the License.
  */
 
-import { createUniqueId } from "../../createUniqueId.js";
+import { createPrefixedUniqueId } from "../../createUniqueId.js";
 
 /**
  * Creates a fullscreen ID with a UUID v4 so independently bundled apps can generate IDs without a shared registry. The prefix identifies the fullscreen domain.
  */
-export const createFullscreenId = () =>
-  `odyssey-fullscreen-${createUniqueId({ isUuid: true })}`;
+export const createFullscreenId = createPrefixedUniqueId({
+  isUuid: true,
+  prefix: "odyssey-fullscreen",
+});
 
 /**
  * The HTML `id` of the element that fills the screen for a fullscreen id. Deterministic, so a `FullscreenButton` anywhere on the page can point `aria-controls` at the region it controls without being handed an element.
