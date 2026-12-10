@@ -12,6 +12,16 @@
 
 export { createCoverage, type CreateCoverageArgs } from "./createCoverage.js";
 export {
+  createPlaywrightLaunchOptions,
+  createPlaywrightProvider,
+  SLOW_MO_ENVIRONMENT_VARIABLE,
+} from "./createPlaywrightProvider.js";
+export { createReporters, JUNIT_REPORT_PATH } from "./createReporters.js";
+export {
+  createTestConfig,
+  type CreateTestConfigArgs,
+} from "./createTestConfig.js";
+export {
   type BrowserProjectArgs,
   createVitestProject,
   type CreateVitestProjectArgs,

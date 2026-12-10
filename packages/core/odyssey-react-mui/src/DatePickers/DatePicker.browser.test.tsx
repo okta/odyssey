@@ -392,7 +392,8 @@ describe(DatePicker.displayName!, () => {
       />,
     );
 
-    await userEvent.type(page.getByLabelText("Date"), "07012024");
+    // `fill` sends the whole date in one input event. `type` focuses the field and types at once, but MUI picks the active section in a timer after focus. On a busy machine that timer fires mid-typing, and the keys before it are dropped.
+    await userEvent.fill(page.getByLabelText("Date"), "07/01/2024");
 
     await expect
       .element(page.getByText(earlierThanMinimumMessage))

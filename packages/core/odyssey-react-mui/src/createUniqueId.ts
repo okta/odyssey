@@ -113,3 +113,16 @@ export const createUniqueId = ({
 
   return LEADING_ASCII_LETTER.test(id) ? id : `a${id.slice(1)}`;
 };
+
+/**
+ * Fix a prefix and get back a function that creates unique ids starting with it, so ids made by different features, or by different copies of Odyssey on one page, stay apart.
+ *
+ * Curried so a feature's id creator is the returned function itself, not a wrapper that passes the same prefix on every call.
+ */
+export const createPrefixedUniqueId =
+  ({
+    isUuid,
+    prefix,
+  }: Pick<CreateUniqueIdArgs, "isUuid"> & { prefix: string }) =>
+  () =>
+    `${prefix}-${createUniqueId({ isUuid })}`;

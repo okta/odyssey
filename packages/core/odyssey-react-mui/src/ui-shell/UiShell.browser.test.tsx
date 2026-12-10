@@ -17,10 +17,16 @@ import { page, userEvent } from "vitest/browser";
 import { Button } from "../Buttons/Button.js";
 import { i18n, translate as odysseyTranslate } from "../i18n.generated/i18n.js";
 import { AddCircleIcon } from "../icons.generated/AddCircle.js";
-import { createFullscreenModeMessageBus } from "../message-bus/index.js";
+import {
+  createFullscreenModeMessageBus,
+  createUiShellBannerMessageBus,
+} from "../message-bus/index.js";
 import { appendToSandbox } from "../test-utils/appendToSandbox.js";
 import { defaultComponentProps, UiShell, UiShellProps } from "./UiShell.js";
 import { defaultUiShellBreakpointConfig } from "./useUiShellBreakpoints.js";
+
+// Matches the whole text of either banner in the banner-order test and nothing else on the page, so the two can be read back in DOM order. Anchored so the shell's own chrome can't match on a substring.
+const BANNER_TEXT = /^Banner from (?:an app|the host)\.$/;
 
 const getTestDomElements = () => {
   // Tagged via `appendToSandbox` so the global afterEach removes it.
@@ -156,6 +162,82 @@ describe("UiShell", () => {
           expect.element(page.getByTestId(testId)).toBeInTheDocument(),
         ),
       );
+    });
+
+    test("an app's banner above the `banners` slot", async () => {
+      const { appElement, uiShellAppElement, uiShellStylesElement } =
+        getTestDomElements();
+
+      const appBannerMessageBus = createUiShellBannerMessageBus();
+
+      appBannerMessageBus.showBanner({
+        severity: "warning",
+        text: "Banner from an app.",
+      });
+
+      await render(
+        <UiShell
+          appElement={appElement}
+          appElementScrollingMode="vertical"
+          onSubscriptionCreated={() => {}}
+          optionalComponents={{
+            banners: <div>Banner from the host.</div>,
+          }}
+          subscribeToPropChanges={() => () => {}}
+          uiShellAppElement={uiShellAppElement}
+          uiShellStylesElement={uiShellStylesElement}
+        />,
+      );
+
+      await expect.element(page.getByText("Banner from an app.")).toBeVisible();
+
+      expect(
+        page
+          .getByText(BANNER_TEXT)
+          .elements()
+          .map((bannerElement) => bannerElement.textContent),
+      ).toStrictEqual(["Banner from an app.", "Banner from the host."]);
+
+      appBannerMessageBus.destroy();
+    });
+
+    test("an app's banner through entering and exiting fullscreen", async () => {
+      const { appElement, uiShellAppElement, uiShellStylesElement } =
+        getTestDomElements();
+      const appBannerMessageBus = createUiShellBannerMessageBus();
+      const pageFullscreenModeMessageBus = createFullscreenModeMessageBus();
+      const appFullscreen = { fullscreenId: "app-banner-fullscreen-id" };
+
+      appBannerMessageBus.showBanner({
+        severity: "warning",
+        text: "Banner from an app.",
+      });
+
+      await render(
+        <UiShell
+          appElement={appElement}
+          appElementScrollingMode="vertical"
+          onSubscriptionCreated={() => {}}
+          subscribeToPropChanges={() => () => {}}
+          uiShellAppElement={uiShellAppElement}
+          uiShellStylesElement={uiShellStylesElement}
+        />,
+      );
+
+      await expect.element(page.getByText("Banner from an app.")).toBeVisible();
+
+      pageFullscreenModeMessageBus.enterFullscreen(appFullscreen);
+
+      await expect
+        .element(page.getByText("Banner from an app."))
+        .not.toBeVisible();
+
+      pageFullscreenModeMessageBus.exitFullscreen(appFullscreen);
+
+      await expect.element(page.getByText("Banner from an app.")).toBeVisible();
+
+      pageFullscreenModeMessageBus.destroy();
+      appBannerMessageBus.destroy();
     });
 
     test("unsubscribes from prop changes when unmounted", async () => {

@@ -10,9 +10,8 @@
  * See the License for the specific language governing permissions and limitations under the License.
  */
 
-// Importing this entry registers the shared browser test setup: see browserSetup.ts.
-import "./browserSetup.js";
-
+// Render helpers and types only. The setup file is `/browser-setup`, so a test file that imports a helper from here does not register the shared hooks a second time.
+export { enableMotion } from "./browserSetup.js";
 export { noTransitionsTheme } from "./noTransitionsTheme.js";
 export {
   renderHookWithOdysseyProvider,
@@ -21,3 +20,20 @@ export {
   type RenderWithOdysseyProviderOptions,
   type TestProviderProps,
 } from "./renderWithOdysseyProvider.js";
+
+// Declared in this entry because consumers list `/browser` in `compilerOptions.types`.
+declare module "vitest" {
+  interface Assertion {
+    toBeAccessible(options?: { disabledRules?: string[] }): Promise<void>;
+  }
+  interface AsymmetricMatchersContaining {
+    toBeAccessible(options?: { disabledRules?: string[] }): unknown;
+  }
+}
+
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    parkPointer: () => Promise<void>;
+    setReducedMotion: (isReduced: boolean) => Promise<void>;
+  }
+}

@@ -7,7 +7,6 @@ This is the canonical repository entry point for every AI tool. Keep it small: u
 - Follow [responses and safety](docs/agents/responses-and-safety.md). Write plainly, protect secrets, and preserve other people's work.
 - Confirm ownership and read the relevant package's `AGENTS.md` and README before editing. Use the [repository and package map](docs/agents/README.md#repository-and-package-ownership).
 - List and read relevant [decisions](docs/decisions/README.md) before non-trivial work.
-- Before integrating any change, obtain an independent agent review under [adversarial reviews](docs/runbooks/adversarial-reviews.md). Self-review and passing checks do not replace it.
 
 ## Read before the matching work
 
@@ -18,7 +17,9 @@ This is the canonical repository entry point for every AI tool. Keep it small: u
 | Installs, builds, checks, or pushes | [Commands and validation](docs/agents/commands-and-validation.md) |
 | Components, apps, tokens, or UI debugging | [Project conventions](docs/agents/project-conventions.md); [component source](docs/agents/component-source.md) for library components |
 | Test files | [Testing](docs/agents/testing.md) |
+| A Bacon test fails that your change did not touch | [Flaky test runbook](docs/runbooks/bacon-flaky-test.md) |
 | Storybook stories or VRT | [Story-file guidance](docs/agents/story-file-guidance.md) and [Storybook examples](docs/agents/storybook-and-vrt.md) |
+| Starting Storybook to preview, screenshot, or debug a change | [Running Storybook](docs/agents/running-storybook.md) |
 | Docs, Confluence pages, public APIs, or decisions | [Documentation and decisions](docs/agents/documentation.md) |
 | Worker worktree dependencies | [Worker setup](docs/agents/worker-worktree-setup.md) and [worker workflow](docs/agents/git-workflow.md#worker-task-workflow) |
 

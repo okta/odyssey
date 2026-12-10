@@ -54,6 +54,10 @@ import {
 import { normalizedKey } from "./useNormalizedKey.js";
 
 export type SelectOption = {
+  /**
+   * The name a screen reader announces for the option, when it should differ from the visible `text`. Use it when `text` is a symbol or abbreviation a screen reader may skip or misread, such as `≥` announced as "is at least". Applies to options, not headings.
+   */
+  ariaLabel?: string;
   language?: string;
   text: string;
   type?: "heading" | "option";
@@ -314,6 +318,7 @@ const Select = <
         const value =
           option?.value === "" ? option.value : option.value || option.text;
         return {
+          ariaLabel: option.ariaLabel,
           text: option.text,
           value,
           type: option.type === "heading" ? "heading" : "option",
@@ -436,6 +441,7 @@ const Select = <
 
         return (
           <MuiMenuItem
+            aria-label={option.ariaLabel}
             data-empty={!option.text}
             key={normalizedKey(option.text, index.toString())}
             lang={option.lang}

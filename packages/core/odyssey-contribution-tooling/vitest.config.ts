@@ -10,20 +10,11 @@
  * See the License for the specific language governing permissions and limitations under the License.
  */
 
-import {
-  createCoverage,
-  createVitestProject,
-} from "@okta/odyssey-test-tooling";
+import { createTestConfig } from "@okta/odyssey-test-tooling";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
-  test: {
-    coverage: createCoverage(),
-    projects: [
-      createVitestProject({ type: "node" }),
-      createVitestProject({ type: "browser" }),
-    ],
-  },
+  test: createTestConfig({ projects: [{ type: "node" }, { type: "browser" }] }),
 });

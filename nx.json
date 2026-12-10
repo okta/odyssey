@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "defaultBase": "origin/master",
   "plugins": [
     {
       "plugin": "@nx/eslint/plugin",
@@ -46,6 +47,9 @@
       {
         "env": "NODE_ENV"
       }
+    ],
+    "build-dependency": [
+      "production"
     ]
   },
   "targetDefaults": {
@@ -55,7 +59,7 @@
       ],
       "inputs": [
         "production",
-        "^production"
+        "^build-dependency"
       ],
       "outputs": [
         "{projectRoot}/dist",
@@ -93,7 +97,6 @@
         "default",
         "^production",
         "{workspaceRoot}/scripts/unit-test.sh",
-        "{workspaceRoot}/scripts/test-selection-shadow.sh",
         "{workspaceRoot}/scripts/odyssey-code-coverage.sh"
       ],
       "outputs": [
@@ -169,11 +172,62 @@
         "default",
         "^production",
         "{workspaceRoot}/scripts/unit-test.sh",
-        "{workspaceRoot}/scripts/test-selection-shadow.sh",
-        "{workspaceRoot}/scripts/odyssey-code-coverage.sh"
+        "{workspaceRoot}/scripts/odyssey-code-coverage.sh",
+        {
+          "env": "ODYSSEY_SLOW_MO"
+        }
+      ],
+      "outputs": [
+        "{projectRoot}/reports/junit.xml"
       ],
       "cache": true
+    },
+    "nx-release-publish": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        "build"
+      ],
+      "options": {
+        "forwardAllArgs": false,
+        "command": "bash scripts/release/publish-workspace-package.sh {projectRoot}"
+      }
     }
   },
-  "analytics": false
+  "analytics": false,
+  "release": {
+    "projects": [
+      "packages/core/*",
+      "packages/apps/*",
+      "packages/configs/*"
+    ],
+    "projectsRelationship": "fixed",
+    "releaseTag": {
+      "pattern": "v{version}",
+      "requireSemver": true
+    },
+    "version": {
+      "conventionalCommits": true,
+      "git": {
+        "commit": false,
+        "tag": false
+      }
+    },
+    "changelog": {
+      "workspaceChangelog": {
+        "createRelease": false,
+        "file": "{workspaceRoot}/CHANGELOG.md"
+      },
+      "projectChangelogs": {
+        "createRelease": false,
+        "file": "{projectRoot}/CHANGELOG.md"
+      },
+      "git": {
+        "commit": true,
+        "commitMessage": "build: bump versions for {version}",
+        "commitArgs": "--gpg-sign",
+        "tag": false,
+        "push": false
+      }
+    }
+  }
 }

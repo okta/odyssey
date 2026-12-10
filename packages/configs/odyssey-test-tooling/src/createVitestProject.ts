@@ -10,13 +10,13 @@
  * See the License for the specific language governing permissions and limitations under the License.
  */
 
-import { playwright } from "@vitest/browser-playwright";
 import {
   configDefaults,
   type TestProjectInlineConfiguration,
 } from "vitest/config";
 
-import { parkPointer } from "./browserCommands.js";
+import { parkPointer, setReducedMotion } from "./browserCommands.js";
+import { createPlaywrightProvider } from "./createPlaywrightProvider.js";
 
 type ProjectTestConfig = NonNullable<TestProjectInlineConfiguration["test"]>;
 
@@ -35,7 +35,7 @@ export type NodeProjectArgs = NodeProjectOptions & {
 
 type BrowserProjectOptions = Omit<ProjectTestConfig, "browser"> & {
   /**
-   * Commands to register next to `parkPointer`, which the shared browser setup calls before each test.
+   * Commands to register next to `parkPointer` and `setReducedMotion`, which the shared browser setup calls.
    */
   commands?: BrowserConfig["commands"];
   /**
@@ -56,16 +56,17 @@ export type BrowserProjectArgs = BrowserProjectOptions & {
 
 export type CreateVitestProjectArgs = NodeProjectArgs | BrowserProjectArgs;
 
-// Prebundled at startup because the first test that renders imports them, and a dependency found mid-run makes Vite reload the page. The startup scan misses the Emotion JSX runtime because only the compiled test files import it, and every Odyssey package compiles JSX with `jsxImportSource: "@emotion/react"`.
+// Prebundled at startup because the first test that renders imports them, and a dependency found mid-run makes Vite reload the page. The startup scan misses the Emotion JSX runtime because only the compiled test files import it, and every Odyssey package compiles JSX with `jsxImportSource: "@emotion/react"`. The scan also misses `axe-core`, which the shared setup imports. A reload matters more with `isolate: false`, because every later file runs on the reloaded page.
 const SHARED_OPTIMIZE_DEPS_INCLUDE = [
   "@emotion/react/jsx-dev-runtime",
+  "axe-core",
   "react/jsx-runtime",
   "react-dom/client",
   "vitest-browser-react",
 ];
 
-// Registers `toBeAccessible` and the pointer, viewport, and storage hooks before any of the package's own setup files run.
-const SHARED_BROWSER_SETUP_FILE = "@okta/odyssey-test-tooling/browser";
+// Registers `toBeAccessible`, the motion hook, and the shared reset hooks before any of the package's own setup files run.
+const SHARED_BROWSER_SETUP_FILE = "@okta/odyssey-test-tooling/browser-setup";
 
 const createNodeProject = (
   overrides: NodeProjectOptions,
@@ -84,7 +85,7 @@ const createNodeProject = (
 const createBrowserProject = ({
   commands = {},
   optimizeDepsInclude = [],
-  provider = playwright(),
+  provider = createPlaywrightProvider(),
   resolve,
   setupFiles = [],
   ...overrides
@@ -99,7 +100,7 @@ const createBrowserProject = ({
   resolve,
   test: {
     browser: {
-      commands: { ...commands, parkPointer },
+      commands: { ...commands, parkPointer, setReducedMotion },
       enabled: true,
       headless: true,
       instances: [
@@ -118,6 +119,11 @@ const createBrowserProject = ({
     clearMocks: true,
     globals: true,
     include: ["**/*.browser.test.{ts,tsx}"],
+    // Spies and stubbed globals would otherwise carry into later files on the shared page.
+    restoreMocks: true,
+    unstubGlobals: true,
+    // Files share one page instead of each loading a new iframe, which was most of a browser run's time. The shared setup unmounts what each test rendered.
+    isolate: false,
     name: "browser",
     ...overrides,
     setupFiles: [SHARED_BROWSER_SETUP_FILE].concat(setupFiles),
@@ -133,7 +139,29 @@ const getProjectOptions = <ProjectArgs extends CreateVitestProjectArgs>(
   ) as Omit<ProjectArgs, "type">;
 
 /**
- * Returns a Vitest project for `test.projects`. A `node` project runs `*.node.test.{ts,tsx}` in Node. A `browser` project runs `*.browser.test.{ts,tsx}` in headless Chromium through Playwright. It loads the `/browser` setup before the package's own `setupFiles` and registers `parkPointer`, which that setup calls.
+ * Returns an Odyssey Vitest project for `test.projects`. `type` picks a node or a browser project. Every other option is a Vitest `test` option, and it replaces the default with the same name.
+ *
+ * A `node` project runs in Node:
+ * - `name`: `"unit"`.
+ * - `environment`: `"node"`. `globals`: `true`.
+ * - `include`: files named `*.node.test.ts` or `*.node.test.tsx`.
+ * - `exclude`: Vitest's default excludes plus `dist`. The `dist` folder holds compiled copies of the tests.
+ *
+ * A `browser` project runs in headless Chromium through Playwright:
+ * - `name`: `"browser"`. `globals`: `true`. `clearMocks`, `restoreMocks`, and `unstubGlobals`: `true`.
+ * - `isolate`: `false`. Every file in the project runs on one shared page, so a test must not leave state behind.
+ * - `include`: files named `*.browser.test.ts` or `*.browser.test.tsx`.
+ * - The viewport is 1024 by 768. Screenshots and attachments go to `__vitest-screenshots`.
+ * - `provider`: `createPlaywrightProvider()`, Playwright with the `ODYSSEY_SLOW_MO` switch. A given `provider` replaces it; build it with `createPlaywrightProvider(options)` to keep the switch.
+ * - `setupFiles`: `@okta/odyssey-test-tooling/browser-setup` first, then the given `setupFiles`. The shared setup registers `toBeAccessible`, the motion hook, and the hooks that reset the pointer, viewport, focus, storage, and root element attributes.
+ * - `commands`: the given `commands` plus `parkPointer` and `setReducedMotion`. The shared setup calls `parkPointer` before each test and `setReducedMotion` before each file.
+ * - `optimizeDeps.include`: the Emotion and React JSX runtimes, `axe-core`, `react-dom/client`, and `vitest-browser-react`, then the given `optimizeDepsInclude`.
+ * - Rolldown's `inlineConst` is off in the dependency optimizer.
+ * - `resolve`: the given `resolve`, set on the project rather than on `test`.
+ *
+ * `setupFiles`, `commands`, and `optimizeDepsInclude` add to the shared values instead of replacing them.
+ *
+ * A project this function cannot build can be written by hand. A hand-written browser project must register `parkPointer` and `setReducedMotion`, and turn off `inlineConst` itself.
  */
 export const createVitestProject = (
   projectArgs: CreateVitestProjectArgs,

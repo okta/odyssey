@@ -23,9 +23,6 @@ __vitest-screenshots/
 !.idea/jsLinters/
 *.iml
 
-# Lerna
-lerna-debug.log
-
 # Nx
 .nx/cache
 .nx/workspace-data

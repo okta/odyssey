@@ -47,7 +47,7 @@ export const CARD_IMAGE_SIZE = "64px";
 export const CARD_IMAGE_SIZE_COMPACT = "48px";
 
 export type CardProps = {
-  /** @experimental: Temporary internal property, do not use. */
+  /** Temporary internal property, do not use. @experimental */
   __role?: AriaRole;
   /** Additional content rendered inside the card body, below the description. */
   children?: ReactNode;

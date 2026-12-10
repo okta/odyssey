@@ -11,10 +11,18 @@
  */
 
 import {
+  createPrefixedUniqueId,
   createRandomUuid,
   createUniqueId,
   createUuidFromRandomBytes,
 } from "./createUniqueId.js";
+
+// The prefix, a hyphen, then a UUID v4 in its 8-4-4-4-12 lowercase hex form, version nibble 4 and variant nibble 8, 9, a, or b. Anchored so nothing else can follow.
+const REPORT_UUID =
+  /^report-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+// The prefix, a hyphen, then a `createUniqueId` value: up to six lowercase letters or digits starting with a letter. Up to, because `Math.random().toString(36)` can come out shorter. Anchored so nothing else can follow.
+const REPORT_ID = /^report-[a-z][a-z0-9]{0,5}$/;
 
 describe(createUniqueId.name, () => {
   test.each([
@@ -139,5 +147,23 @@ describe(createRandomUuid.name, () => {
         },
       }),
     ).toBe("00000000-0000-4000-8000-000000000000");
+  });
+});
+
+describe(createPrefixedUniqueId.name, () => {
+  test("two ids from one prefix", () => {
+    const createReportId = createPrefixedUniqueId({ prefix: "report" });
+
+    const firstReportId = createReportId();
+
+    expect(firstReportId).toMatch(REPORT_ID);
+    expect(createReportId()).toMatch(REPORT_ID);
+    expect(createReportId()).not.toBe(firstReportId);
+  });
+
+  test("UUID mode", () => {
+    expect(
+      createPrefixedUniqueId({ isUuid: true, prefix: "report" })(),
+    ).toMatch(REPORT_UUID);
   });
 });

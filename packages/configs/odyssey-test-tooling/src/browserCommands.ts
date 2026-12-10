@@ -26,3 +26,19 @@ export const parkPointer: BrowserCommand<[]> = async ({ page, provider }) => {
 
   await page.mouse.move(-1, -1);
 };
+
+// Emulated on the Playwright page, so it reaches every frame on the same page and
+// lasts until the next call. The shared browser setup calls it before each
+// file, which resets what `enableMotion` changed in the file before.
+export const setReducedMotion: BrowserCommand<[isReduced: boolean]> = async (
+  { page, provider },
+  isReduced,
+) => {
+  if (provider.name !== "playwright") {
+    throw new Error(`setReducedMotion needs Playwright, not ${provider.name}.`);
+  }
+
+  await page.emulateMedia({
+    reducedMotion: isReduced ? "reduce" : "no-preference",
+  });
+};

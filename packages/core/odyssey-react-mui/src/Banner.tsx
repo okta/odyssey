@@ -80,6 +80,8 @@ export type BannerProps = {
 
 /**
  * A full-width alert strip displayed at the top of a page or section to communicate high-priority information such as errors, warnings, or status updates.
+ *
+ * @deprecated Adopt a UI Shell host with banner support and use `UiShellBanner` from `@okta/odyssey-react-mui`. UI Shell places banners at the top of the app. When migrating a host-slot banner, remove its old slot entry to avoid displaying it twice. This export remains available for staged migrations.
  */
 const Banner = ({
   linkRel,
@@ -125,6 +127,9 @@ const Banner = ({
   );
 };
 
+/**
+ * @deprecated Adopt a UI Shell host with banner support and use `UiShellBanner` from `@okta/odyssey-react-mui`. UI Shell places banners at the top of the app. When migrating a host-slot banner, remove its old slot entry to avoid displaying it twice. This export remains available for staged migrations.
+ */
 const MemoizedBanner = memo(Banner);
 MemoizedBanner.displayName = "Banner";
 

@@ -12,7 +12,10 @@
 
 import { page, server } from "vitest/browser";
 
-import "./browserSetup.js";
+import { registerBrowserHooks } from "./browserSetup.js";
+
+// Vitest leaves setup files out of coverage, so the setup file's call is not counted. Registering the hooks here again lets coverage see them.
+registerBrowserHooks();
 
 type RenderButtonArgs = {
   label: string;
@@ -48,18 +51,63 @@ describe("toBeAccessible", () => {
   });
 });
 
-// The second test checks what the first one left behind, so the two must stay in this order and run in the same file, with nothing between them.
-describe("shared hooks", () => {
-  test("setup: session storage and viewport changed", async () => {
-    window.sessionStorage.setItem("leak", "value");
+// Each pair checks one reset hook. The first test leaves something on the page and the second checks the hook removed it, so keep each pair in this order with nothing between them.
+describe("reset hooks", () => {
+  const leftoverFetch = () => Promise.reject(new Error("Left by a test"));
+
+  test("setup: focus left on an input", () => {
+    const input = document.createElement("input");
+    input.setAttribute("aria-label", "Leftover");
+    document.body.append(input);
+    input.focus();
+
+    expect(document.activeElement).toBe(input);
+  });
+
+  test("focus after the previous test", () => {
+    expect(document.activeElement).toBe(document.body);
+    document.body.replaceChildren();
+  });
+
+  test("setup: values left in storage", () => {
+    window.localStorage.setItem("leftover", "value");
+    window.sessionStorage.setItem("leftover", "value");
+  });
+
+  test("storage after the previous test", () => {
+    expect([
+      Object.keys(window.localStorage),
+      Object.keys(window.sessionStorage),
+    ]).toStrictEqual([[], []]);
+  });
+
+  test("setup: attribute added to the root element", () => {
+    document.documentElement.setAttribute("dir", "rtl");
+  });
+
+  test("root element attributes after the previous test", () => {
+    expect(document.documentElement.getAttribute("dir")).toBeNull();
+  });
+
+  test("setup: spy and stubbed global left in place", () => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    vi.stubGlobal("fetch", leftoverFetch);
+  });
+
+  test("spy and stubbed global after the previous test", () => {
+    expect([
+      vi.isMockFunction(console.info),
+      globalThis.fetch === leftoverFetch,
+    ]).toStrictEqual([false, false]);
+  });
+
+  test("setup: viewport changed", async () => {
     await page.viewport(400, 300);
 
-    expect(window.sessionStorage.getItem("leak")).toBe("value");
     expect([window.innerWidth, window.innerHeight]).toStrictEqual([400, 300]);
   });
 
-  test("session storage and viewport reset after the previous test", () => {
-    expect(window.sessionStorage.getItem("leak")).toBeNull();
+  test("viewport after the previous test", () => {
     expect([window.innerWidth, window.innerHeight]).toStrictEqual([
       server.config.browser.viewport.width,
       server.config.browser.viewport.height,

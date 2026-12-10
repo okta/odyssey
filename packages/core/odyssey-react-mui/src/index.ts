@@ -339,6 +339,14 @@ export {
   type TypographyVariantValue,
 } from "./Typography.js";
 export {
+  UiShellBanner,
+  type UiShellBannerProps,
+} from "./ui-shell-banners/UiShellBanner.js";
+export {
+  useUiShellBanner,
+  type UseUiShellBannerArgs,
+} from "./ui-shell-banners/useUiShellBanner.js";
+export {
   type ColorScheme,
   colorSchemeValues,
   type ResolvedColorScheme,

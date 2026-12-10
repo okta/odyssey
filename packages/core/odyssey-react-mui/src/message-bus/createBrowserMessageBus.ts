@@ -17,6 +17,7 @@ import {
 } from "../tools/createMessageBus.js";
 import { type MessageChannel } from "./createMessageChannel.js";
 import { isRecord } from "./messageGuards.js";
+import { watchPageUnload } from "./watchPageUnload.js";
 
 /**
  * What actually crosses `window.postMessage`. The message is wrapped so a subscriber can tell which channel and which protocol version it belongs to before trusting its shape.
@@ -115,23 +116,18 @@ export const createBrowserMessageBus = <Message>({
       }
     };
 
+    // A page going into the back/forward cache takes the window around it along, and comes back with no code running again to subscribe. Only a page that is really unloading leaves a listener behind.
+    const stopWatchingPageUnload =
+      messageWindow === ownerWindow
+        ? () => {}
+        : watchPageUnload({ onUnload: () => unsubscribe(), ownerWindow });
+
     const unsubscribe = () => {
       messageWindow.removeEventListener("message", handleMessageEvent);
-      ownerWindow.removeEventListener("pagehide", handlePageHide);
-    };
-
-    // A page going into the back/forward cache takes the window around it along, and comes back with no code running again to subscribe. Only a page that is really unloading leaves a listener behind.
-    const handlePageHide = (pageTransitionEvent: PageTransitionEvent) => {
-      if (!pageTransitionEvent.persisted) {
-        unsubscribe();
-      }
+      stopWatchingPageUnload();
     };
 
     messageWindow.addEventListener("message", handleMessageEvent);
-
-    if (messageWindow !== ownerWindow) {
-      ownerWindow.addEventListener("pagehide", handlePageHide);
-    }
 
     return unsubscribe;
   };

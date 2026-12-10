@@ -290,7 +290,8 @@ const Drawer = ({
         data-se={testId}
         onClose={onClose}
         open={isOpen}
-        slotProps={slotProps}
+        // MUI only consumes `slotProps` for a temporary Drawer, where it goes to the Modal. For any other variant MUI spreads its leftover props onto a plain `div`, and React warns about the unknown DOM prop even when its value is `undefined`, so leave the prop out. Only a temporary Drawer has a backdrop, so nothing is lost.
+        {...(variant === "temporary" && { slotProps })}
         sx={{
           //Overrides default MUI inline style
           ...(variant === "persistent" && {

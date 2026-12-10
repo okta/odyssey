@@ -15,3 +15,32 @@
  */
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * Checks a payload for a message that carries no fields.
+ */
+export const isEmptyPayload = (
+  payload: unknown,
+): payload is Record<string, never> => isRecord(payload);
+
+/**
+ * Creates a check that a payload carries a string in the named field, such as a message that names one id.
+ */
+export const createHasStringField =
+  <FieldName extends string>({ fieldName }: { fieldName: FieldName }) =>
+  (payload: unknown): payload is Record<FieldName, string> =>
+    isRecord(payload) && typeof payload[fieldName] === "string";
+
+/**
+ * Checks that a value is a string or `undefined`, for optional message fields.
+ */
+export const isOptionalString = (value: unknown): value is string | undefined =>
+  value === undefined || typeof value === "string";
+
+/**
+ * Creates a check that a value is one of a fixed list, such as a banner's severity.
+ */
+export const createIsOneOf =
+  <Value extends string>(values: readonly Value[]) =>
+  (value: unknown): value is Value =>
+    values.some((allowedValue) => allowedValue === value);

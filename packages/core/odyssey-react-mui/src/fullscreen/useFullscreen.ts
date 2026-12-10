@@ -23,7 +23,7 @@ import {
   getIsFullscreen,
   getIsInFullscreenStack,
 } from "../message-bus/index.js";
-import { createStore } from "../tools/createStore.js";
+import { createSharedConnection } from "../tools/createSharedConnection.js";
 
 export type UseFullscreenArgs = {
   /**
@@ -71,32 +71,22 @@ type FullscreenSelection = Pick<
   | "isInFullscreenStack"
 >;
 
-type SharedConnectionStore = {
-  connection: { fullscreenModeMessageBus?: FullscreenModeMessageBus };
-  subscriberCount: number;
-};
-
 /**
  * One connection per bundle, opened by the first subscriber and closed by the last. Every hook in the bundle reads the same stack, and the page keeps one `message` listener per bundle no matter how many regions render.
  */
 const createSharedFullscreenModeMessageBus = () => {
-  const store = createStore<SharedConnectionStore>({
-    connection: {},
-    subscriberCount: 0,
+  const sharedConnection = createSharedConnection({
+    closeConnection: (fullscreenModeMessageBus: FullscreenModeMessageBus) =>
+      fullscreenModeMessageBus.destroy(),
+    openConnection: createFullscreenModeMessageBus,
   });
 
-  const getFullscreenModeMessageBus = () =>
-    store.getState("connection")?.fullscreenModeMessageBus;
-
-  const getSubscriberCount = () => store.getState("subscriberCount") ?? 0;
+  const getFullscreenModeMessageBus = sharedConnection.getConnection;
 
   const subscribe = (onStoreChange: () => void) => {
-    const fullscreenModeMessageBus =
-      getFullscreenModeMessageBus() ?? createFullscreenModeMessageBus();
-    const isFirstSubscriber = getSubscriberCount() === 0;
-
-    store.setState("connection", { fullscreenModeMessageBus });
-    store.setState("subscriberCount", getSubscriberCount() + 1);
+    const holderId = Symbol();
+    const isFirstSubscriber = !getFullscreenModeMessageBus();
+    const fullscreenModeMessageBus = sharedConnection.hold({ holderId });
 
     const unsubscribeFromFullscreenState =
       fullscreenModeMessageBus.subscribeToFullscreenState(onStoreChange);
@@ -107,34 +97,21 @@ const createSharedFullscreenModeMessageBus = () => {
 
     return () => {
       unsubscribeFromFullscreenState();
-      store.setState("subscriberCount", getSubscriberCount() - 1);
-
-      if (getSubscriberCount() === 0) {
-        fullscreenModeMessageBus.destroy();
-        store.setState("connection", {});
-      }
+      sharedConnection.release({ holderId });
     };
   };
 
   const getFullscreenState = (): FullscreenState =>
     getFullscreenModeMessageBus()?.getFullscreenState() ?? emptyFullscreenState;
 
-  // A region's unmount cleanup runs after its own subscription closes, so its exit can arrive with no connection open. Sending needs no subscription, so a request never waits on one.
+  // A region's unmount cleanup runs after its own subscription closes, so its exit can arrive with no connection open. Holding the connection just for the send reuses an open one, or opens one and closes it right after.
   const publishFullscreenRequest = (
     sendRequest: (fullscreenModeMessageBus: FullscreenModeMessageBus) => void,
   ) => {
-    const openFullscreenModeMessageBus = getFullscreenModeMessageBus();
+    const holderId = Symbol();
 
-    if (openFullscreenModeMessageBus) {
-      sendRequest(openFullscreenModeMessageBus);
-
-      return;
-    }
-
-    const requestFullscreenModeMessageBus = createFullscreenModeMessageBus();
-
-    sendRequest(requestFullscreenModeMessageBus);
-    requestFullscreenModeMessageBus.destroy();
+    sendRequest(sharedConnection.hold({ holderId }));
+    sharedConnection.release({ holderId });
   };
 
   return { getFullscreenState, publishFullscreenRequest, subscribe };

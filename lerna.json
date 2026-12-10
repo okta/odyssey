@@ -1,8 +1,0 @@
-{
-  "$schema": "node_modules/lerna/schemas/lerna-schema.json",
-  "exact": true,
-  "npmClient": "yarn",
-  "packages": ["packages/core/*", "packages/apps/*", "packages/configs/*"],
-  "useNx": true,
-  "version": "1.74.0"
-}

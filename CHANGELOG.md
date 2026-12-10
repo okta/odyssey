@@ -1,3 +1,47 @@
+## 1.75.0 (2026-12-10)
+
+### 🚀 Features
+
+- let apps show banners in UI Shell ([#932](https://github.com/atko-eng/odyssey-design-system/pull/932))
+- add ariaLabel to SelectOption ([#1290](https://github.com/atko-eng/odyssey-design-system/pull/1290))
+- add yarn start:affected to start the Storybook for your changes ([#1282](https://github.com/atko-eng/odyssey-design-system/pull/1282))
+- Translations for odyssey-design-system:enduser ([#1184](https://github.com/atko-eng/odyssey-design-system/pull/1184))
+- **opa-components:** add ToggleButtonGroup ([#1229](https://github.com/atko-eng/odyssey-design-system/pull/1229))
+- **opa-components:** add option tooltips to ToggleButtonGroup ([#1318](https://github.com/atko-eng/odyssey-design-system/pull/1318))
+- ⚠️  **policy-rules-components:** use fetch 2.x ([#1222](https://github.com/atko-eng/odyssey-design-system/pull/1222))
+- **ud-components:** add fourWay layout ([#1227](https://github.com/atko-eng/odyssey-design-system/pull/1227))
+- **ud-components:** add fourWay navigation ([#1234](https://github.com/atko-eng/odyssey-design-system/pull/1234))
+- **ud-components:** open a collated card into its members ([#1226](https://github.com/atko-eng/odyssey-design-system/pull/1226))
+- **upgrade-tools:** label upgrade PRs for ui-stats ([#1319](https://github.com/atko-eng/odyssey-design-system/pull/1319))
+
+### 🩹 Fixes
+
+- keep .agents/ out of the public mirror sync (OKTA-1339639) ([#1236](https://github.com/atko-eng/odyssey-design-system/pull/1236))
+- clear config-level warnings from the CI logs ([#1244](https://github.com/atko-eng/odyssey-design-system/pull/1244))
+- load Storybook fonts from @okta/font ([#1268](https://github.com/atko-eng/odyssey-design-system/pull/1268))
+- **odyssey-build-tooling:** publish coverage to Faros default graph ([#1252](https://github.com/atko-eng/odyssey-design-system/pull/1252))
+- **odyssey-react-mui:** drop slotProps off docked Drawer ([#1261](https://github.com/atko-eng/odyssey-design-system/pull/1261))
+- **policy-rules-components:** add summary labels ([#1323](https://github.com/atko-eng/odyssey-design-system/pull/1323))
+- **ud-components:** take Odyssey, MUI and Emotion from the host app ([#1291](https://github.com/atko-eng/odyssey-design-system/pull/1291))
+- **ud-components:** bundle Odyssey, MUI and Emotion again ([#1291](https://github.com/atko-eng/odyssey-design-system/pull/1291), [#1303](https://github.com/atko-eng/odyssey-design-system/pull/1303))
+
+### ⚠️  Breaking Changes
+
+- **policy-rules-components:** use fetch 2.x  ([#1222](https://github.com/atko-eng/odyssey-design-system/pull/1222))
+  the @okta/ui-libraries-fetch peer dependency is now
+  ^2.0.0. Consumers must upgrade fetch to 2.x.
+
+### ❤️ Thank You
+
+- Ahmed Al Koasmh
+- Cooper Leong
+- Ganesh Somasundaram
+- Kevin Ghadyani
+- Matthew Shortt
+- Oren Berkovich
+- Ricardo Joenck
+- Waswa Olunga
+
 # Change Log
 
 All notable changes to this project will be documented in this file.
