@@ -1,6 +1,6 @@
 {
   "name": "@okta/odyssey-storybook",
-  "version": "1.75.0",
+  "version": "1.75.1",
   "description": "Documentation for Odyssey, Okta's design system",
   "nx": {
     "tags": [
@@ -56,10 +56,8 @@
     "@okta/odyssey-contributions-opa-components": "workspace:*",
     "@okta/odyssey-contributions-orpheus-components": "workspace:*",
     "@okta/odyssey-contributions-passwordless-components": "workspace:*",
-    "@okta/odyssey-contributions-permiso-components": "workspace:*",
     "@okta/odyssey-contributions-policy-rules-components": "workspace:*",
     "@okta/odyssey-contributions-resource-access-policy-components": "workspace:*",
-    "@okta/odyssey-contributions-spera-components": "workspace:*",
     "@okta/odyssey-contributions-ud-components": "workspace:*",
     "@okta/odyssey-contributions-workflows-components": "workspace:*",
     "@okta/odyssey-contributions-wp-components": "workspace:*",
