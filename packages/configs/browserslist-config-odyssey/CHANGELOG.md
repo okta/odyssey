@@ -1,3 +1,7 @@
+## 1.75.2 (2026-12-16)
+
+This was a version bump only for @okta/browserslist-config-odyssey to align it with other projects, there were no code changes.
+
 ## 1.75.1 (2026-12-14)
 
 This was a version bump only for @okta/browserslist-config-odyssey to align it with other projects, there were no code changes.

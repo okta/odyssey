@@ -1,6 +1,6 @@
 {
   "name": "@okta/browserslist-config-odyssey",
-  "version": "1.75.1",
+  "version": "1.75.2",
   "nx": {
     "tags": [
       "scope:tools"

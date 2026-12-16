@@ -7,7 +7,7 @@
   "peerDependencies": {
     "typescript": "^5.8.3"
   },
-  "version": "1.75.1",
+  "version": "1.75.2",
   "nx": {
     "tags": [
       "scope:tools"
