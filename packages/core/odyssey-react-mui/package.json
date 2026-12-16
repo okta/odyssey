@@ -1,6 +1,6 @@
 {
   "name": "@okta/odyssey-react-mui",
-  "version": "1.75.1",
+  "version": "1.75.2",
   "nx": {
     "tags": [
       "scope:core"
@@ -260,7 +260,7 @@
     "tsd": "^0.31.2",
     "tsx": "^4.23.1",
     "typescript": "^5.9.2",
-    "vite": "^8.3.5",
+    "vite": "^8.3.7",
     "vitest": "^5.0.5",
     "vitest-browser-react": "^2.3.0",
     "yargs": "^17.7.2"

@@ -1,3 +1,13 @@
+## 1.75.2 (2026-12-16)
+
+### 🩹 Fixes
+
+- bump vite to 8.3.7 ([#1350](https://github.com/atko-eng/odyssey-design-system/pull/1350))
+
+### ❤️ Thank You
+
+- Ricardo Joenck
+
 ## 1.75.1 (2026-12-14)
 
 This was a version bump only for @okta/odyssey-react-mui to align it with other projects, there were no code changes.
